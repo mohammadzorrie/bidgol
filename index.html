@@ -2470,20 +2470,20 @@
                 همه آثار <span class="cat-count" id="cnt-all">0</span>
               </button>
               <button class="cat-tab" data-cat="reading">
-                مطالعه و نشانک <span class="cat-count" id="cnt-reading">0</span>
-              </button>
-              <button class="cat-tab" data-cat="bookend">
-                بوک‌اند و قفسه <span class="cat-count" id="cnt-bookend">0</span>
+                کتاب و مطالعه <span class="cat-count" id="cnt-reading">0</span>
               </button>
               <button class="cat-tab" data-cat="desk">
-                میز کار و جاقلمی <span class="cat-count" id="cnt-desk">0</span>
+                تحریر، میز و هنر <span class="cat-count" id="cnt-desk">0</span>
               </button>
-              <button class="cat-tab" data-cat="decor">
-                دکور و جاعودی <span class="cat-count" id="cnt-decor">0</span>
+              <button class="cat-tab" data-cat="bookend">
+                قفسه و بوک‌اند <span class="cat-count" id="cnt-bookend">0</span>
               </button>
               <button class="cat-tab" data-cat="gift">
-                هدیه، پازل و فانتزی
+                هدیه و مناسبت
                 <span class="cat-count" id="cnt-gift">0</span>
+              </button>
+              <button class="cat-tab" data-cat="lifestyle">
+                خانه و فضا <span class="cat-count" id="cnt-lifestyle">0</span>
               </button>
               <button class="cat-tab" data-cat="phase2">
                 ایده‌های فاز بعدی
@@ -2495,9 +2495,6 @@
                 <button class="role-chip is-active" data-role="all">
                   همه جایگاه‌ها
                 </button>
-                <button class="role-chip" data-role="pilot">
-                  ★ پیشنهاد ویژه پایلوت
-                </button>
                 <button class="role-chip" data-role="checkout">
                   کنار صندوق
                 </button>
@@ -2505,7 +2502,7 @@
                   ویترین و قفسه
                 </button>
                 <button class="role-chip" data-role="gift">
-                  باندل هدیه و میز
+                  باندل هدیه
                 </button>
               </div>
               <div class="catalog-meta-count" id="showingCount">
@@ -2796,15 +2793,16 @@
         }
         const p = Object.assign(
           {
-            cat: "decor",
+            cat: "lifestyle",
             tag_role: "display",
-            pilot: false,
             code: "",
             title: "",
             subtitle: "",
             desc: "",
             place: "",
             color_rec: "",
+            size_opt: "",
+            personalization: "",
             bundle: "",
             note: "",
           },
@@ -2849,7 +2847,7 @@
       }
 
       // Compute counts per category
-      ["all", "reading", "bookend", "desk", "decor", "gift", "phase2"].forEach(
+      ["all", "reading", "desk", "bookend", "gift", "lifestyle", "phase2"].forEach(
         (c) => {
           const el = document.getElementById("cnt-" + c);
           if (!el) return;
@@ -2863,7 +2861,6 @@
       function render() {
         const list = PRODUCTS.filter((p) => {
           if (state.cat !== "all" && p.cat !== state.cat) return false;
-          if (state.role === "pilot" && !p.pilot) return false;
           if (state.role === "checkout" && p.tag_role !== "checkout")
             return false;
           if (state.role === "display" && p.tag_role !== "display")
@@ -2885,9 +2882,6 @@
             return `
       <article class="p-card ${isFav ? "is-selected" : ""}" data-id="${p.id}">
         <div class="p-media" onclick="openProduct('${p.id}')">
-          <div class="p-badges">
-            ${p.pilot ? `<span class="badge pilot">★ پیشنهاد پایلوت</span>` : ""}
-          </div>
           <button class="p-fav-btn ${isFav ? "is-active" : ""}" title="افزودن به انتخاب‌ها" onclick="event.stopPropagation();toggleFav('${p.id}')">${isFav ? "♥" : "♡"}</button>
           <div class="p-img-frame">
             <img src="${p.img}" alt="${p.title}" loading="lazy"/>
@@ -2902,7 +2896,10 @@
           <div class="p-sub">${p.subtitle}</div>
           <p class="p-desc">${p.desc}</p>
           <div class="p-spec-bar">
-                        <span class="open-link">پرونده اثر ↗</span>
+            <div class="spec-pills">
+              ${p.color_rec ? `<span class="spec-pill">${p.color_rec}</span>` : ""}
+            </div>
+            <span class="open-link">پرونده اثر ↗</span>
           </div>
         </div>
       </article>
@@ -2942,7 +2939,7 @@
         document.getElementById("mDesc").textContent = p.desc;
 
         const badgeRow = document.getElementById("mBadgeRow");
-        badgeRow.innerHTML = `${p.pilot ? '<span class="badge pilot">★ پیشنهاد پایلوت</span>' : ""}<span class="badge">${p.place}</span>`;
+        badgeRow.innerHTML = `<span class="badge">${p.place}</span>`;
 
         document.getElementById("mImages").innerHTML =
           `<img src="${p.img}" alt="${p.title}"/>` +
@@ -2952,6 +2949,12 @@
           `<div><span>رنگ پیشنهادی پالت بیدگل</span><b>${p.color_rec}</b></div>`,
           `<div><span>جایگاه در فروشگاه</span><b>${p.place}</b></div>`,
         ];
+        if (p.size_opt) {
+          specRows.push(`<div><span>سایز / ابعاد چاپ</span><b>${p.size_opt}</b></div>`);
+        }
+        if (p.personalization) {
+          specRows.push(`<div><span>سفارشی‌سازی و بسته‌بندی</span><b>${p.personalization}</b></div>`);
+        }
         document.getElementById("mSpecs").innerHTML = specRows.join("");
         document.getElementById("mNote").innerHTML =
           `<b>${p.bundle}</b>${p.note ? "<br/>" + p.note : ""}`;
